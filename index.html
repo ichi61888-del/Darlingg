@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You ❤️</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui}
+
+body{
+background:black;
+color:white;
+overflow:hidden;
+}
+
+/* SCREEN */
+.screen{
+position:absolute;
+width:100%;
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+transition:0.8s;
+padding:20px;
+}
+
+.hidden{opacity:0;pointer-events:none}
+
+/* INTRO GLOW */
+#intro h1{
+font-size:2rem;
+animation:glow 1.5s infinite alternate;
+}
+@keyframes glow{
+from{text-shadow:0 0 10px #ff4d6d}
+to{text-shadow:0 0 25px #ff4d6d}
+}
+
+/* BUTTON */
+button{
+padding:12px 25px;
+border:none;
+border-radius:30px;
+margin:10px;
+font-size:1rem;
+}
+
+.yes{background:#ff4d6d;color:white}
+.no{background:white;color:black;position:absolute}
+
+/* CHAT */
+.chat{
+width:90%;
+max-width:350px;
+background:#111;
+padding:15px;
+border-radius:15px;
+}
+
+.msg{
+padding:10px;
+margin:6px 0;
+border-radius:10px;
+background:#222;
+animation:fadeIn 0.5s;
+}
+
+@keyframes fadeIn{
+from{opacity:0;transform:translateY(10px)}
+to{opacity:1}
+}
+
+/* SLIDES */
+.slide{
+width:85%;
+max-width:320px;
+border-radius:15px;
+margin-top:20px;
+transition:0.5s;
+}
+
+/* GAME */
+#gameArea{
+width:100%;
+height:60vh;
+position:relative;
+}
+
+.heart{
+position:absolute;
+font-size:30px;
+cursor:pointer;
+}
+
+/* FINAL */
+.final{
+font-size:1.6rem;
+line-height:1.5;
+animation:fadeIn 1s;
+}
+
+/* FLOAT HEARTS */
+.float{
+position:fixed;
+bottom:-20px;
+font-size:20px;
+animation:floatUp linear infinite;
+}
+@keyframes floatUp{
+to{transform:translateY(-110vh)}
+}
+
+/* CANVAS */
+canvas{
+position:fixed;
+top:0;
+left:0;
+pointer-events:none;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="fx"></canvas>
+
+<!-- INTRO -->
+<div class="screen" id="intro">
+<h1>Something special loading… ✨</h1>
+<button onclick="startSite()">Start 💖</button>
+</div>
+
+<!-- STEP 1 -->
+<div class="screen hidden" id="s1">
+<h2>One question 😏</h2>
+<button class="yes" onclick="go(2)">YES 💖</button>
+<button class="no" id="noBtn">NO 😒</button>
+</div>
+
+<!-- CHAT -->
+<div class="screen hidden" id="s2">
+<div class="chat" id="chat"></div>
+<button onclick="go(3)">Next ➡️</button>
+</div>
+
+<!-- SLIDES -->
+<div class="screen hidden" id="s3">
+<h3>Swipe our moments ❤️</h3>
+<img id="slide" class="slide" src="img1.jpg">
+<button onclick="go(4)">Continue</button>
+</div>
+
+<!-- GAME -->
+<div class="screen hidden" id="s4">
+<h3>Catch my hearts 💖</h3>
+<div id="gameArea"></div>
+<p>Score: <span id="score">0</span></p>
+</div>
+
+<!-- FINAL -->
+<div class="screen hidden" id="s5">
+<div class="final">
+You made it 😌<br><br>
+I just wanted to make you smile ❤️<br>
+And remind you... you’re special 💖
+</div>
+</div>
+
+<audio id="music" loop>
+<source src="song.mp3">
+</audio>
+
+<script>
+
+const music=document.getElementById("music");
+
+/* START */
+function startSite(){
+music.play().catch(()=>{});
+music.volume=0.6;
+startFloatingHearts();
+go(1);
+}
+
+/* NAV */
+function go(n){
+document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));
+document.getElementById("s"+n).classList.remove("hidden");
+
+if(n==2) chatStart();
+if(n==3) slideShow();
+if(n==4) startGame();
+if(n==5) fireworks();
+}
+
+/* NO BUTTON (mobile + pc) */
+const noBtn=document.getElementById("noBtn");
+
+function moveNo(){
+noBtn.style.left=Math.random()*80+"%";
+noBtn.style.top=Math.random()*80+"%";
+}
+
+document.addEventListener("mousemove",moveNo);
+document.addEventListener("touchstart",moveNo);
+
+/* CHAT */
+const msgs=["Hey...","I made something 😄","For you...","Keep going 👀"];
+let i=0;
+
+function chatStart(){
+let box=document.getElementById("chat");
+function next(){
+if(i<msgs.length){
+let m=document.createElement("div");
+m.className="msg";
+m.innerText=msgs[i++];
+box.appendChild(m);
+setTimeout(next,800);
+}
+}
+next();
+}
+
+/* SLIDES + SWIPE */
+const imgs=[
+"img1.jpg","img2.jpg","img3.jpg",
+"img4.jpg","img5.jpg","img6.jpg",
+"img7.jpg","img8.jpg","img9.jpg"
+];
+
+let si=0;
+
+function showSlide(){
+let slide=document.getElementById("slide");
+slide.style.opacity=0;
+setTimeout(()=>{
+slide.src=imgs[si];
+slide.style.opacity=1;
+},200);
+}
+
+function slideShow(){
+setInterval(()=>{
+si=(si+1)%imgs.length;
+showSlide();
+},2500);
+}
+
+/* SWIPE */
+let startX=0;
+document.addEventListener("touchstart",e=>startX=e.touches[0].clientX);
+document.addEventListener("touchend",e=>{
+let diff=e.changedTouches[0].clientX-startX;
+if(Math.abs(diff)>50){
+si=(si+(diff>0?-1:1)+imgs.length)%imgs.length;
+showSlide();
+}
+});
+
+/* GAME */
+let score=0;
+
+function startGame(){
+let area=document.getElementById("gameArea");
+
+let spawn=setInterval(()=>{
+let h=document.createElement("div");
+h.innerHTML="💖";
+h.className="heart";
+h.style.left=Math.random()*90+"%";
+h.style.top="0px";
+area.appendChild(h);
+
+let fall=setInterval(()=>{
+h.style.top=(h.offsetTop+5)+"px";
+if(h.offsetTop>innerHeight){
+h.remove();
+clearInterval(fall);
+}
+},16);
+
+h.onclick=()=>{
+score++;
+document.getElementById("score").innerText=score;
+h.remove();
+
+if(score>=10){
+clearInterval(spawn);
+go(5);
+}
+};
+
+},600);
+}
+
+/* FLOAT HEARTS */
+function startFloatingHearts(){
+setInterval(()=>{
+let h=document.createElement("div");
+h.innerHTML="💖";
+h.className="float";
+h.style.left=Math.random()*100+"%";
+h.style.animationDuration=(3+Math.random()*3)+"s";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),6000);
+},400);
+}
+
+/* FIREWORKS */
+const c=document.getElementById("fx");
+const ctx=c.getContext("2d");
+c.width=innerWidth;
+c.height=innerHeight;
+
+let p=[];
+
+function burst(x,y){
+for(let i=0;i<30;i++){
+p.push({x,y,vx:(Math.random()-0.5)*7,vy:(Math.random()-0.5)*7,life:60});
+}
+}
+
+function draw(){
+ctx.clearRect(0,0,c.width,c.height);
+p.forEach((e,i)=>{
+e.x+=e.vx;
+e.y+=e.vy;
+e.life--;
+ctx.fillStyle="#ff4d6d";
+ctx.fillRect(e.x,e.y,3,3);
+if(e.life<=0)p.splice(i,1);
+});
+requestAnimationFrame(draw);
+}
+draw();
+
+function fireworks(){
+for(let i=0;i<70;i++){
+setTimeout(()=>burst(Math.random()*innerWidth,Math.random()*innerHeight),i*60);
+}
+}
+
+</script>
+
+</body>
+</html>
